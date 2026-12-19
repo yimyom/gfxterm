@@ -22,11 +22,8 @@
 #include <cstdlib>
 #include <exception>
 #include <fstream>
-#include <iostream>
-#include <print>
 #include <random>
 #include <regex>
-#include <span>
 #include <thread>
 
 #include "gfxterm.h"
@@ -561,8 +558,8 @@ std::optional<std::tuple<int, int>> TerminalGraphics::cursor_position()
 
 void TerminalGraphics::move_cursor(int row, int col)
 {
-    std::print("\033[{};{}H", row, col);
-    std::cout.flush(); // ensure the cursor moves immediately
+    Print("\033[{};{}H", row, col);
+    Flush(); // ensure the cursor moves immediately
 }
 
 std::string TerminalGraphics::tmux_wrap(const std::string& query)
@@ -1084,11 +1081,11 @@ bool SixelGraphics::emit_sixel(uint32_t id, int indent)
 
     // Indent via cursor-right escape (CSI n C)
     if(indent > 0)
-        std::print("\033[{}C", indent);
+        Print("\033[{}C", indent);
 
     const std::string& data = sit->second;
     const ssize_t written = write(STDOUT_FILENO, data.data(), static_cast<ssize_t>(data.size()));
-    std::cout.flush();
+    Flush();
 
     return written == static_cast<ssize_t>(data.size());
 }
@@ -1279,12 +1276,12 @@ bool ITermGraphics::emit_iterm(uint32_t id, int indent)
 
     // Cursor-right indent (CSI n C)
     if(indent > 0)
-        std::print("\033[{}C", indent);
+        Print("\033[{}C", indent);
 
     const std::string seq = is_in_tmux() ? tmux_wrap(it->second) : it->second;
 
     const ssize_t written = write(STDOUT_FILENO, seq.data(), static_cast<ssize_t>(seq.size()));
-    std::cout.flush();
+    Flush();
     return written == static_cast<ssize_t>(seq.size());
 }
 

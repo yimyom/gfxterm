@@ -32,10 +32,40 @@
 #include <vector>
 #include <map>
 #include <format>
+#include <span>
 
 #include <termios.h>
 #include <unistd.h>
 #include <sys/ioctl.h>
+
+#ifdef USING_R
+#include <R_ext/Print.h>  // Rprintf, R_FlushConsole
+template<class... Args>
+void Print(std::format_string<Args...> fmt, Args&&... args)
+{
+    // std::format gives us C++23-style "{}" syntax, then hand off to R.
+    const auto s = std::format(fmt, std::forward<Args>(args)...);
+    Rprintf("%s", s.c_str());
+}
+
+void Flush()
+{
+    R_FlushConsole();
+};
+#else
+#include <print>
+#include <iostream>
+template<class... Args>
+void Print(std::format_string<Args...> fmt, Args&&... args)
+{
+    std::print(fmt, std::forward<Args>(args)...);
+}
+
+void Flush()
+{
+    std::cout.flush();
+}
+#endif
 
 /// @brief Generate a unique image identifier
 uint32_t generate_unique_id();
