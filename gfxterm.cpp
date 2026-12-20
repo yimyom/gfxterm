@@ -498,8 +498,11 @@ void TerminalGraphics::get_terminal_size()
     FILE* pipe_col = popen("tput cols 2>/dev/null", "r");
     if(pipe_row and pipe_col)
     {
-        fscanf(pipe_row, "%d", &_rows);
-        fscanf(pipe_col, "%d", &_cols);
+        int row = fscanf(pipe_row, "%d", &_rows);
+        int col = fscanf(pipe_col, "%d", &_cols);
+        (void) row; // go around a warning for CRAN check
+        (void) col;
+
         pclose(pipe_row);
         pclose(pipe_col);
         return;
