@@ -4,7 +4,7 @@
 
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
+ *  the Free Software Foundation, either version 3 of the License, 
  *  (at your option) any later version.
 
  *  This program is distributed in the hope that it will be useful,
@@ -37,6 +37,15 @@
 #pragma GCC diagnostic ignored "-Wsign-compare"
 #include "stb_image.h"
 #pragma GCC diagnostic pop
+
+void Flush()
+{
+#ifdef USING_R
+    R_FlushConsole();
+#else
+    std::cout.flush();
+#endif
+}
 
 namespace base64
 {

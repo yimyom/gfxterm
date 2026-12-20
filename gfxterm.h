@@ -47,11 +47,6 @@ void Print(std::format_string<Args...> fmt, Args&&... args)
     const auto s = std::format(fmt, std::forward<Args>(args)...);
     Rprintf("%s", s.c_str());
 }
-
-void Flush()
-{
-    R_FlushConsole();
-};
 #else
 #include <print>
 #include <iostream>
@@ -60,12 +55,8 @@ void Print(std::format_string<Args...> fmt, Args&&... args)
 {
     std::print(fmt, std::forward<Args>(args)...);
 }
-
-void Flush()
-{
-    std::cout.flush();
-}
 #endif
+void Flush();
 
 /// @brief Generate a unique image identifier
 uint32_t generate_unique_id();
