@@ -25,7 +25,7 @@ add_library(gfxterm SHARED gfxterm.cpp)
 
 # Set library output name
 set_target_properties(gfxterm PROPERTIES
-    VERSION 0.5.0
+    VERSION 0.6.0
     SOVERSION 1
 )
 
