@@ -32,11 +32,11 @@
 #define STB_IMAGE_IMPLEMENTATION
 #endif
 // Suppress warnings that stb_image triggers on modern compilers
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-function"
-#pragma GCC diagnostic ignored "-Wsign-compare"
+//#pragma GCC diagnostic push
+//#pragma GCC diagnostic ignored "-Wunused-function"
+//#pragma GCC diagnostic ignored "-Wsign-compare"
 #include "stb_image.h"
-#pragma GCC diagnostic pop
+//#pragma GCC diagnostic pop
 
 void Flush()
 {
@@ -207,7 +207,7 @@ bool is_unicode_printable(char32_t cp)
 char32_t decode_utf8(const char*& ptr, const char* end)
 {
     if(ptr >= end)
-        return U'�';
+        return U'\uFFFD';
     unsigned char c = *ptr;
     if(c < 0x80)
     {
@@ -234,16 +234,16 @@ char32_t decode_utf8(const char*& ptr, const char* end)
     else
     {
         ptr++;
-        return U'�';
+        return U'\uFFFD';
     } // invalid start byte
 
     if(ptr + len > end)
-        return U'�';
+        return U'\uFFFD';
     for(int i = 1; i < len; ++i)
     {
         unsigned char b = ptr[i];
         if((b & 0xC0) != 0x80)
-            return U'�';
+            return U'\uFFFD';
         cp = (cp << 6) | (b & 0x3F);
     }
     ptr += len - 1; // advance to last byte (loop will ++ptr)
@@ -288,8 +288,7 @@ std::string to_bracket_notation(std::string_view input)
             else
             {
                 // Replace with dummy displayable character
-                // Use '?' or U+FFFD as preferred
-                result.append("�"); // or "?" if you want ASCII only
+                result.append("\xef\xbf\xbd");
             }
             ++ptr; // move past the last byte of the sequence
         }
@@ -362,6 +361,17 @@ bool TerminalGraphics::check_sixel()
     return false;
 }
 
+std::string str_tolower(std::string s)
+{
+    std::transform(s.begin(), s.end(), s.begin(),
+                // static_cast<int(*)(int)>(std::tolower)         // wrong
+                // [](int c){ return std::tolower(c); }           // wrong
+                // [](char c){ return std::tolower(c); }          // wrong
+                   [](unsigned char c){ return std::tolower(c); } // correct
+                  );
+    return s;
+}
+
 bool TerminalGraphics::check_iterm2()
 {
     auto env = [](const char* name) -> std::string {
@@ -370,12 +380,12 @@ bool TerminalGraphics::check_iterm2()
     };
 
     auto term_prog = env("TERM_PROGRAM");
-    for(size_t i=0; i<term_prog.size(); i++)
-        term_prog[i] = std::tolower(term_prog[i]);
+    std:transform(begin(term_prog),end(term_prog), begin(term_prog),
+                  [](unsigned char c){ return std::tolower(c); });
 
-    if(term_prog.contains("iterm.app")
-       || term_prog.contains("wezterm")
-       || term_prog.contains("hyper"))
+    if(term_prog.find("iterm.app") != std::string::npos or
+       term_prog.find("wezterm")   != std::string::npos or
+       term_prog.find("hyper")     != std::string::npos)
         return true;
 
     if(env("LC_TERMINAL") == "iTerm2")
@@ -383,7 +393,8 @@ bool TerminalGraphics::check_iterm2()
 
     std::string q("\033[>0q\033[c");
     auto resp = query(q, "c");
-    if(resp and (resp->contains("iTerm2") or resp->contains("WezTerm")))
+    if(resp and (resp->find("iTerm2")!=std::string::npos or
+                 resp->find("WezTerm")!=std::string::npos))
         return true;
 
     return false;
@@ -442,9 +453,12 @@ TerminalGraphics::Dimension TerminalGraphics::query_size(const std::string& size
 
     if(resp and resp->size())
     {
-        if(auto h = resp->find_first_of(';') + 1; h != resp->npos)   // start of height after first semi-colon
+       // start of height after first semi-colon
+        if(auto h = resp->find_first_of(';') + 1; h!=std::string::npos)
         {
-            if(auto w = resp->find_first_of(';', h) + 1; w != resp->npos and w > h)// start of width after second semi-colon
+            // start of width after second semi-colon
+            if(auto w = resp->find_first_of(';', h) + 1;
+                w !=std::string::npos  and w > h)
             {
                 try
                 {
