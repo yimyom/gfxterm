@@ -31,12 +31,7 @@
 #ifndef STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_IMPLEMENTATION
 #endif
-// Suppress warnings that stb_image triggers on modern compilers
-//#pragma GCC diagnostic push
-//#pragma GCC diagnostic ignored "-Wunused-function"
-//#pragma GCC diagnostic ignored "-Wsign-compare"
 #include "stb_image.h"
-//#pragma GCC diagnostic pop
 
 void Flush()
 {
