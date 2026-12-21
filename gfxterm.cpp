@@ -361,17 +361,6 @@ bool TerminalGraphics::check_sixel()
     return false;
 }
 
-std::string str_tolower(std::string s)
-{
-    std::transform(s.begin(), s.end(), s.begin(),
-                // static_cast<int(*)(int)>(std::tolower)         // wrong
-                // [](int c){ return std::tolower(c); }           // wrong
-                // [](char c){ return std::tolower(c); }          // wrong
-                   [](unsigned char c){ return std::tolower(c); } // correct
-                  );
-    return s;
-}
-
 bool TerminalGraphics::check_iterm2()
 {
     auto env = [](const char* name) -> std::string {
@@ -380,7 +369,7 @@ bool TerminalGraphics::check_iterm2()
     };
 
     auto term_prog = env("TERM_PROGRAM");
-    std:transform(begin(term_prog),end(term_prog), begin(term_prog),
+    std::transform(begin(term_prog),end(term_prog), begin(term_prog),
                   [](unsigned char c){ return std::tolower(c); });
 
     if(term_prog.find("iterm.app") != std::string::npos or
@@ -453,7 +442,7 @@ TerminalGraphics::Dimension TerminalGraphics::query_size(const std::string& size
 
     if(resp and resp->size())
     {
-       // start of height after first semi-colon
+       // start of height after first semi-col6n
         if(auto h = resp->find_first_of(';') + 1; h!=std::string::npos)
         {
             // start of width after second semi-colon
@@ -736,7 +725,7 @@ bool KittyGraphics::display_again(uint32_t id)
         if(is_in_tmux())
             q = tmux_wrap(q);
         auto resp = query(q);
-        return resp and resp->contains("OK");
+        return resp and resp->find("OK")!=std::string::npos;
     }
 
     return false;
@@ -758,7 +747,7 @@ bool KittyGraphics::display_at_cursor(uint32_t id, int indent)
                 q = tmux_wrap(q);
             q += unicode_placeholders(id, indent, image.rows, image.cols);
             auto resp = query(q);
-            return resp and resp->contains("OK");
+            return resp and resp->find("OK")!=std::string::npos;
         }
     }
 
